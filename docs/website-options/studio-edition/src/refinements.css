@@ -1,0 +1,61 @@
+/* Keep the opening controls in reach on short screens. */
+:root{--paper:#fffdf7;--paper-2:#fffcf5;--hair:#d9cfc1}
+.site-header:not(.site-header--solid):not(:has(.nav-toggle[aria-expanded=true])){background:linear-gradient(180deg,#0c100f3b,transparent);text-shadow:0 1px 8px #08080880}
+@media (max-width:730px){
+ #cover{min-height:clamp(556px,100svh,980px)}
+ .frames button span{display:none}
+ .folio .transport button,.folio .transport .auto{width:44px}
+ .folio .listen{min-height:44px}
+ .overture .deck{font-size:clamp(16px,3.8vw,18px)}
+ .site-header .nav-toggle{width:44px;height:44px;margin-right:-8px}
+}
+@media (max-width:376px){
+ .cinema{gap:8px}
+ .listen .sound-label{position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+ .folio .listen{width:44px;justify-content:center}
+ .frames{gap:3px}
+}
+@media(max-width:730px) and (max-height:680px){
+ #cover{padding-bottom:84px}
+ .folio{--cinema-y:13px}
+ .overture .deck{margin-top:12px}
+ .overture .paths{margin-top:16px}
+ #cover h1{font-size:min(15.75vw,9svh)}
+}
+/* A swipeable granite palette sits directly under the draft on phones. */
+#stone .stone-chosen{margin:0 0 8px}
+#stone .stone-palette{display:none}
+#stone .stone-options{margin-bottom:24px}
+@media (max-width:995px){
+ #stone .stone-layout{gap:11px}
+ #stone figure{box-shadow:0 0 0 6px var(--studio-bg)}
+ #stone .stone-chosen{margin:0;gap:9px}
+ #stone .stone-chosen output{font-size:clamp(21px,6.3vw,30px);margin-right:auto}
+ #stone .stone-palette{display:inline-flex;color:var(--studio-light);white-space:nowrap;min-width:44px;width:auto;font:450 13px/1.35 var(--studio-ui);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#e8ce9f99}
+ #stone .stone-options{position:relative;margin:0 -4px 20px;padding:6px;gap:12px;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}
+ #stone .stone-options::-webkit-scrollbar{display:none}
+ #stone .stone-option{flex:0 0 clamp(45px,13vw,64px);scroll-snap-align:center}
+ #stone .stone-options.show-all{display:grid;overflow:visible;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #stone .stone-option img{outline-offset:2px}
+ #stone .stone-name{padding-top:16px;border-top:1px solid var(--studio-rule)}
+ #stone .stone-name input{margin-bottom:3px}
+}
+@media (min-width:996px) and (max-height:800px){
+ #stone{padding-block:clamp(24px,4.2svh,34px)}
+ #stone .stone-display canvas{max-width:82svh;margin:auto}
+ #stone .stone-display figure{margin-top:16px}
+ #stone .stone-options{margin-bottom:18px}
+ #stone .stone-note{margin-top:9px}
+}
+@media(max-width:370px){
+ #stone .stone-chosen{gap:4px}
+ #stone .stone-chosen output{font-size:19px}
+ #stone .stone-palette{font-size:12px}
+ #stone .stone-options.show-all{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+.memorial-viewer .viewer-save{position:absolute;top:12px;right:82px;z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:46px;padding:0 12px;border:0;background:#131513b3;color:var(--paper);font:500 14px/1 var(--sans)}
+.memorial-viewer .viewer-save[aria-pressed=true] svg{fill:var(--champagne);stroke:var(--champagne)}
+.memorial-viewer .viewer-save[aria-pressed=true]:hover svg{fill:var(--gold-dk);stroke:var(--gold-dk)}
+@media(max-width:385px){.viewer-save span{display:none}.memorial-viewer .viewer-save{right:72px}}
+@media(max-height:580px) and (orientation:landscape){.viewer-save span{display:none}}
+@media(prefers-reduced-motion:no-preference){.viewer-save[aria-pressed=true] svg{animation:heart .36s ease-out}}

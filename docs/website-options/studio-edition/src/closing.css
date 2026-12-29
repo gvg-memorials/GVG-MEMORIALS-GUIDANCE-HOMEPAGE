@@ -1,0 +1,202 @@
+/* The close of the page alternates quiet ivory spreads with charcoal. */
+#reviews,#questions,#contact,.site-footer {
+  --ivory:#f8f5ed; --charcoal:#1b1c19; --champagne:#e3c99c;
+  --rule:#cec6b7; --faint:#c7c4ba;
+  --space:clamp(68px,8.6vw,154px);
+  font:400 clamp(15px,1.12vw,17px)/1.65 var(--sans, "Helvetica Neue", Arial, sans-serif);
+  border:0; background:var(--ivory); color:var(--charcoal);
+  padding:var(--space) var(--edge);
+}
+:is(#reviews,#questions,#contact,.site-footer) .section-inner {width:100%;margin-inline:auto}
+:is(#reviews,#questions,#contact) :is(h2,h3),.site-footer .footer-name {
+  font:500 clamp(48px,5.7vw,100px)/.98 var(--serif);
+  letter-spacing:-.046em; text-wrap:balance;
+}
+:is(#reviews,#contact) {background:var(--charcoal);color:var(--ivory)}
+:is(#reviews,#contact) :focus-visible {outline-color:var(--champagne)}
+:is(#reviews,#contact) .text-link, .site-footer .footer-nav a, #reviews :is(cite,.quote-translation-label), #contact .contact-form-context-label {
+  font:500 11px/1.6 var(--sans); text-transform:uppercase; letter-spacing:.15em;
+}
+:is(#reviews,#contact) .text-link {
+  color:var(--champagne); text-decoration:none; margin-top:18px;
+  padding-block:8px; border-bottom:1px solid currentColor;
+}
+:is(#reviews,#contact) .text-link:hover {color:white}
+
+/* Review text shares a grid cell so the next quote never shifts the page. */
+#reviews .reviews-grid {align-items:center; gap:clamp(40px,6vw,112px)}
+#reviews .score-num {
+  font:450 clamp(102px,12vw,202px)/.78 var(--serif);
+  color:var(--champagne); letter-spacing:-.075em; font-variant-numeric:lining-nums;
+}
+#reviews .score h2 {font:400 16px/1.5 var(--sans); letter-spacing:0; max-width:16em; margin-top:24px}
+#reviews .quotes {min-width:0}
+#reviews .quotes.is-paged {display:grid;grid-template-columns:minmax(0,1fr)}
+#reviews .is-paged blockquote {grid-area:1/1; margin:0; border:0; padding:0; align-self:center}
+#reviews blockquote[aria-hidden="true"] {visibility:hidden;opacity:0;pointer-events:none}
+#reviews blockquote p:first-child {
+  font:italic 450 clamp(34px,3.75vw,71px)/1.09 var(--serif);
+  letter-spacing:-.027em; text-wrap:balance;
+}
+#reviews .quotes cite {margin-top:26px;color:var(--champagne)}
+#reviews .quotes .quote-translation {
+  margin-top:22px; color:var(--faint); font:400 16px/1.6 var(--sans);max-width:46ch;
+}
+#reviews .quote-translation-label {color:var(--champagne)}
+#reviews .review-nav {display:flex;align-items:center;gap:18px; margin-top:26px}
+#reviews .review-nav span:first-of-type {
+  white-space:pre; color:var(--faint); font:500 11px/1 var(--sans);letter-spacing:.13em;
+  font-variant-numeric:tabular-nums;
+}
+#reviews .review-nav button {
+  position:relative; color:var(--champagne); background:transparent; border:0;
+  width:48px; height:44px; padding:0;cursor:pointer;
+}
+#reviews .review-nav button::before,#reviews .review-nav button::after {
+  content:""; position:absolute; top:50%;left:5px; width:37px; border-top:1px solid;
+}
+#reviews .review-nav button::after {
+  width:9px;height:9px;border-left:1px solid;transform:translateY(-45%) rotate(-45deg);
+}
+#reviews .review-nav button:last-of-type {transform:rotate(180deg)}
+#reviews .review-nav button:hover {color:white}
+@media(min-width:900px) {
+  #reviews .reviews-grid,#questions .faq-grid {grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+  #reviews .score {padding:12px 8% 12px 0;border-right:1px solid #535145}
+}
+@media(max-width:899px) {
+  #reviews .score {
+    display:grid; grid-template-columns:auto 1fr; column-gap:6vw;
+    padding-bottom:36px; border-bottom:1px solid #535145;
+  }
+  #reviews .score-num {grid-row:span 2;align-self:center;font-size:clamp(73px,18vw,116px)}
+  #reviews .score h2 {margin:0; font-size:15px}
+  #reviews .score .text-link {margin-top:5px;justify-self:start}
+  #reviews blockquote p:first-child {text-indent:0;hanging-punctuation:none}
+}
+
+/* Keep native disclosure controls and their keyboard behavior. */
+#questions .faq-grid {gap:clamp(36px,5vw,100px)}
+#questions #faq-title {max-width:7em}
+#questions .faq-list details {border-color:var(--rule)}
+#questions .faq-list summary {
+  position:relative; padding:clamp(21px,2vw,34px) 40px clamp(21px,2vw,34px) 0;
+  font:500 clamp(24px,2.1vw,36px)/1.17 var(--serif);letter-spacing:-.022em;
+  text-wrap:pretty; transition:color .2s;
+}
+#questions .faq-list summary::before,#questions .faq-list summary::after {
+  content:""; position:absolute; right:5px;top:50%; width:18px;height:1px;
+  background:#88632e; transition:transform .25s;
+}
+#questions .faq-list summary::after {transform:rotate(90deg)}
+#questions .faq-list [open] summary::after {transform:none}
+#questions .faq-list :is([open] summary,summary:hover) {color:#805d29}
+#questions .faq-list p {color:#4f5049; max-width:60ch; padding:0 6% 30px 0}
+@media(min-width:900px) {
+  #questions #faq-title {position:sticky;top:calc(var(--header-h) + 46px);align-self:start}
+}
+
+/* An open writing surface. Only the active field receives a full outline. */
+#contact .contact-grid {gap:clamp(56px,8vw,156px)}
+#contact .contact-grid > *, #contact :is(.field,fieldset,.contact-method-grid,.contact-form-grid,.contact-form-optional-grid,details) {min-width:0}
+#contact #contact-title {max-width:9em; font-size:clamp(48px,5vw,88px)}
+#contact #contact-title em {display:block;color:var(--champagne);font-weight:450}
+#contact .contact-intro {margin-top:26px;max-width:43ch}
+#contact .contact-phone {
+  font:500 clamp(35px,3.5vw,60px)/1 var(--serif); font-variant-numeric:lining-nums;
+  letter-spacing:-.035em; margin:36px 0 20px;
+}
+#contact :is(.contact-note,.contact-text,.open-status,.hours div:not(.is-today),.field-help,.contact-form-privacy) {
+  color:var(--faint);font-size:15px;line-height:1.65;font-style:normal;
+}
+#contact :is(.contact-text,.open-status,.hours) {max-width:44ch}
+#contact .contact-line {margin-top:18px;overflow-wrap:anywhere}
+#contact .contact-directions span {margin-top:5px; font-size:14px}
+#contact :is(.contact-text a,.contact-directions span,.is-today,.is-open,.contact-form-context button,.contact-form-context-label,.contact-form-details summary) {
+  color:var(--champagne); text-underline-offset:4px;
+}
+#contact .hours {margin:30px 0 0;padding-block:13px;border-block:1px solid #535145}
+#contact .hours div {gap:10px;flex-wrap:wrap;font-size:15px}
+#contact .contact-info .text-link {margin-top:4px}
+#contact a:hover,#contact a:hover span {color:white}
+#contact #contact-form {border:0; padding:0; background:none;scroll-margin-top:28px}
+#contact #contact-form-title {font-size:clamp(42px,3.7vw,66px);color:var(--ivory)}
+#contact #contact-form-note {margin-top:16px;color:var(--faint);font-size:15px}
+#contact .contact-form-context {border:0; border-left:1px solid var(--champagne); padding:6px 0 6px 16px; align-items:center}
+#contact .contact-form-context strong {font-weight:400;overflow-wrap:anywhere}
+#contact .contact-form-context button {font-size:14px;min-height:36px}
+#contact .contact-form-grid {gap:28px;margin-top:38px}
+#contact .field-label {color:var(--ivory); font-size:15px}
+#contact :is(.field-optional,.field-required-text) {font-size:13px;color:var(--faint);font-style:normal;margin-left:4px}
+#contact .field :is(input,select,textarea) {
+  min-width:0; max-width:100%; padding:9px 8px;min-height:46px;
+  font:400 16px/1.5 var(--sans); color:var(--ivory); background:#242521;
+  color-scheme:dark; border:0; border-bottom:1px solid #99988e;
+  transition:background .2s,border-color .2s;
+}
+#contact .field :is(input,select,textarea):focus {
+  background:#2b2c26; outline:1px solid var(--champagne); border-color:var(--champagne);
+}
+#contact textarea::placeholder {color:var(--faint)}
+#contact input[type=file]::file-selector-button {background:none;color:var(--champagne);border:none;border-right:1px solid #77736b;margin-right:12px;padding:3px 12px 3px 0;cursor:pointer;font:inherit}
+#contact .contact-form-details {border:0; padding:0}
+#contact .contact-form-details summary {padding-block:10px}
+#contact :is(.field-error,.field-help.is-error,.contact-form-status) {color:#ffb9a9;border-color:#ffb9a9}
+#contact .field :is(textarea,select) {min-height:50px}
+#contact .field textarea {min-height:128px}
+#contact .field.is-error :is(input,select,textarea) {border-color:#ffb9a9}
+#contact .contact-form-actions .button {
+  font:600 12px/1.5 var(--sans);letter-spacing:.15em;text-transform:uppercase;
+  color:var(--charcoal);background:var(--champagne); border:0; min-height:56px;
+}
+#contact .contact-form-actions .button:hover {background:var(--ivory)}
+#contact .contact-form-privacy {font-size:13px}
+@media(min-width:960px) {
+  #contact .contact-grid {grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+}
+@media(max-width:959px) {
+  #contact .contact-grid {grid-template-columns:minmax(0,1fr)}
+  #contact #contact-form {border-top:1px solid #535145;padding-top:48px}
+}
+
+.site-footer {padding-block:clamp(50px,5.6vw,100px) 32px;text-align:left}
+.site-footer .footer-grid {grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:40px}
+.site-footer .footer-brand {
+  display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(14px,1.5vw,30px);align-items:center;
+}
+.site-footer .footer-brand img {margin:0;grid-row:span 2;width:clamp(50px,5vw,80px);height:auto}
+.site-footer .footer-name {font-size:clamp(32px,3vw,54px);margin:0}
+.site-footer .footer-brand p:last-child {font-size:14px;color:#625e56;margin-top:4px}
+.site-footer :is(.footer-nav,.footer-contact) {gap:0 24px; justify-items:start;align-content:start}
+.site-footer .footer-nav {grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column}
+.site-footer .footer-contact a {font-size:15px;overflow-wrap:anywhere}
+.site-footer :is(.footer-nav,.footer-contact) a {padding-block:8px}
+.site-footer a:hover {color:#805d29;text-decoration:underline;text-underline-offset:5px}
+.site-footer .footer-bottom {
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-top:22px;
+  margin-top:clamp(36px,4.8vw,90px);border-top:1px solid var(--rule);font-size:13px;color:#625e56;
+}
+.site-footer .footer-bottom span+span::before {content:none}
+@media(min-width:1050px) {
+  .site-footer .footer-grid {grid-template-columns:1.1fr 1fr .82fr; gap:3.8vw}
+}
+@media(min-width:680px) and (max-width:1049px) {
+  .site-footer .footer-grid {grid-template-columns:1fr 1fr}
+  .site-footer .footer-brand {grid-column:1/-1}
+}
+@media(max-width:679px) {
+  .site-footer :is(.footer-nav,.footer-contact) a {display:flex;align-items:center;min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #reviews .is-paged blockquote[aria-hidden="false"] {animation:review-arrive .42s cubic-bezier(.16,.75,.27,1)}
+  @keyframes review-arrive {from {opacity:0;transform:translateX(var(--review-offset))}}
+  #questions details[open] p {animation:answer-arrive .3s ease-out}
+  @keyframes answer-arrive {from {opacity:0;transform:translateY(-6px)}}
+  @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+    #questions details {interpolate-size:allow-keywords}
+    #questions details::details-content {
+      height:0;overflow:clip;transition:height .32s cubic-bezier(.2,.75,.35,1),content-visibility .32s allow-discrete;
+    }
+    #questions details[open]::details-content {height:auto}
+  }
+}

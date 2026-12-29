@@ -1,0 +1,6 @@
+dist/
+__pycache__/
+private/
+*.zip
+*.tar
+*.webp

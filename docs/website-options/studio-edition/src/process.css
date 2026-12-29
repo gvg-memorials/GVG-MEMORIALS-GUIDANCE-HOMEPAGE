@@ -1,0 +1,363 @@
+/* Five illustrated chapters. All pages share a grid cell to keep the
+   navigation in one place even when the copy changes in length. */
+#steps {
+  background: #f8f5ed;
+  border-block: 1px solid var(--hair);
+  color: var(--ink);
+  padding: clamp(44px, 5vw, 88px) var(--edge);
+  font: 400 clamp(16px, 1.14vw, 19px)/1.6 var(--sans);
+}
+#steps > .section-inner { width: 100%; margin: 0 }
+.process-mast {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: clamp(20px, 2vw, 32px);
+}
+#steps-title {
+  font: 450 clamp(50px, 6.1vw, 108px)/1 var(--serif);
+  margin: 0 0 0 -.03em;
+  letter-spacing: -.05em;
+}
+#steps-title em { font-weight: inherit; color: var(--gold-press) }
+.process-mast a, .process-pages .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .66em;
+  color: var(--gold-press);
+  font: 560 clamp(14px, 1.01vw, 17px)/1.4 var(--sans);
+  padding: 0;
+  text-decoration: underline 1px var(--gold);
+  text-underline-offset: .35em;
+}
+.process-mast a { flex-shrink: 0; text-decoration: none }
+.process-mast svg, .process-pages .text-link svg { width: 1.27em; flex-shrink: 0 }
+.process-mast svg, .process-pages a[href="#after"] svg { transform: rotate(45deg) }
+.process-pages a[href="#gallery"] svg, .process-pages a[href="#stone"] svg { transform: rotate(-45deg) }
+.process-mast a:hover, .process-pages .text-link:hover { color: var(--ink) }
+.process-spread {
+  display: grid;
+  grid-template-columns: 18% minmax(0, 1fr);
+  gap: 0 3%;
+  align-items: center;
+  padding-block: clamp(38px, 4vw, 72px) clamp(28px, 3.25vw, 56px);
+}
+.process-rail {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  grid-row: 1 / 3;
+  border-left: 1px solid var(--hair);
+}
+.process-rail::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 20%;
+  background: var(--gold-dk);
+  transform: translateY(calc(var(--current) * 100%));
+  pointer-events: none;
+}
+.process-rail button, .process-controls button {
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  min-height: 46px;
+  padding: 0;
+  font: 490 clamp(14px, 1.02vw, 18px)/1.3 var(--sans);
+}
+.process-rail button {
+  gap: clamp(12px, 1.35vw, 22px);
+  min-height: clamp(52px, 4.42vw, 77px);
+  color: #645e54;
+  text-align: left;
+  padding-left: clamp(14px, 1.5vw, 25px);
+  font-size: clamp(15px, 1.2vw, 21px);
+  letter-spacing: -.02em;
+}
+.process-rail button span:first-child {
+  font: 500 clamp(20px, 1.75vw, 30px)/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--gold-press);
+}
+.process-rail button span:last-child { display: none }
+.process-rail button:hover, .process-rail button[aria-selected="true"] { color: var(--ink) }
+.process-rail button[aria-selected="true"] { font-weight: 680 }
+
+/* The arch and the wash of light sit behind the unscaled vector paths. */
+.process-pages {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  border: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.process-pages .step {
+  display: grid;
+  grid-template-columns: 50% minmax(0, 1fr);
+  gap: 0 5%;
+  grid-area: 1 / 1;
+  border: 0;
+  padding: 0;
+  align-content: center;
+  align-items: start;
+}
+.process-pages .step:focus-visible { outline: 2px solid var(--gold-dk); outline-offset: 5px }
+.process-pages .step[aria-hidden="true"] { visibility: hidden }
+.process-pages .step-num { display: none }
+.process-plate {
+  position: relative;
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  pointer-events: none;
+  padding-block: 6% 2%;
+}
+.process-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0 10%;
+  border-radius: 50% 50% 0 0 / 57.5% 57.5% 0 0;
+  background: linear-gradient(123deg, #e2d4bb 0%, #f2e7d2 25%, #fffdf5 57%, #eee1c9 97%);
+  border: 1px solid #dfd1b4;
+  box-shadow: inset 5px 6px 19px #a0804618, 0 0 0 5px #f8f5ed, 0 0 0 6px #c7ac755c;
+  -webkit-mask-image: linear-gradient(#000 43%, transparent 94%);
+  mask-image: linear-gradient(#000 43%, transparent 94%);
+}
+.process-plate svg { position: relative; width: 100%; height: auto; display: block; overflow: visible }
+.process-pages .step-head { grid-area: 1 / 2; align-self: end }
+.process-pages .step-head h3 {
+  font: 490 clamp(36px, 3.4vw, 61px)/1.02 var(--serif);
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+.process-pages .step-lede {
+  margin-top: 14px;
+  font: italic 480 clamp(23px, 1.83vw, 32px)/1.15 var(--serif);
+  color: var(--gold-press);
+}
+.process-pages .step-body { grid-area: 2 / 2; margin: clamp(14px, 1.2vw, 21px) 0 0 }
+.process-pages .text-link { margin-top: 10px }
+.process-controls {
+  grid-column: 2;
+  margin: 12px 0 0 55%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--hair);
+  padding-top: 6px;
+}
+.process-controls button { gap: .65em; color: var(--gold-press) }
+.process-controls button:first-child svg { rotate: 180deg }
+.process-controls button[aria-disabled="true"] { color: #776f63; opacity: .75; cursor: default }
+.process-controls button[aria-disabled="false"]:hover { color: var(--ink) }
+.process-counter {
+  color: #655c4c;
+  font: 500 clamp(12px, .96vw, 16px)/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#steps :is(#resources, #after) { scroll-margin-top: 24px }
+/* Open columns, with a ruled checklist instead of a box around the notes. */
+#steps .after-grid {
+  gap: clamp(48px, 7vw, 120px);
+  border-top: 1px solid var(--hair);
+  margin-top: 0;
+  padding-top: clamp(46px, 5vw, 98px);
+}
+#steps .after-grid h3 {
+  font: 490 clamp(32px, 2.75vw, 52px)/1.08 var(--serif);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+#steps .after-note p { margin-top: 15px; text-wrap: pretty }
+#steps .after-note p + h3 { margin-top: clamp(28px, 3.7vw, 66px) }
+#steps .bring { padding: 0; background: none; border: 0 }
+#steps .bring-note { color: var(--gold-press); font: italic 500 clamp(21px, 1.6vw, 29px)/1.3 var(--serif); text-wrap: pretty }
+#resources .checklist { margin-top: 12px }
+.checklist .process-item { padding: 0; border-top: none; border-bottom: 1px solid var(--hair) }
+.checklist .process-item::before { content: none }
+.process-item label {
+  display: grid;
+  grid-template-columns: 19px 1fr;
+  align-items: start;
+  gap: 16px;
+  min-height: 46px;
+  padding: 12px 0;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.process-item input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold-dk);
+  border-radius: 0;
+  margin: calc(.725em - 9.5px) 0 0;
+  width: 19px;
+  height: 19px;
+  font: inherit;
+  cursor: pointer;
+}
+.process-item input:checked { background: var(--gold-dk) }
+.process-item input:checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-bottom: 3px;
+  border: solid var(--paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 999px) {
+  .process-mast { border: 0 }
+  .process-spread { display: block; padding-top: 0 }
+  .process-rail {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto;
+    border: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .process-rail::after {
+    top: auto;
+    bottom: -1px;
+    height: 2px;
+    width: 20%;
+    left: 0;
+    transform: translateX(calc(var(--current) * 100%));
+  }
+  .process-rail button { justify-content: center; gap: 8px; padding: 0; font-size: 14px }
+  .process-rail button span:first-child { font-size: 18px }
+  .process-pages { margin-top: 26px }
+  .process-pages .step { grid-template-columns: 44% 52%; gap: 0 4% }
+  .process-pages .step-head h3 { font-size: 34px }
+  .process-pages .step-lede { margin-top: 8px }
+  .process-pages .step-body { margin-top: 12px; line-height: 1.5 }
+  .process-pages .text-link { margin-top: 4px }
+  .process-controls { margin: 14px 0 0 }
+}
+@media (max-width: 709px) {
+  #steps { padding-block: 28px 46px }
+  .process-mast { align-items: center; padding-bottom: 11px; gap: 6px }
+  #steps-title { font-size: clamp(32px, 10.9vw, 54px) }
+  :lang(es) #steps-title { font-size: clamp(29px, 9.65vw, 50px) }
+  .process-mast a { font-size: 13px; gap: 5px }
+  .process-rail button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 56px;
+    padding-block: 4px 10px;
+    font-size: 13px;
+  }
+  .process-rail button span:first-child { font-size: 20px }
+  .process-rail button span:nth-child(2) { display: none }
+  .process-rail button span:last-child { display: inline }
+  .process-pages { margin-top: 18px }
+  .process-pages .step { grid-template-columns: 100%; grid-template-rows: auto auto 1fr; gap: 0 }
+  .process-plate {
+    grid-area: 1 / 1;
+    width: min(92%, 365px, 36svh);
+    justify-self: center;
+    padding: 0;
+  }
+  .process-plate::before { inset: 0 10% -13% }
+  .process-plate svg { margin-top: 6% }
+  .process-plate path { stroke-width: 2 }
+  .process-plate path[stroke-width="0.72"] { stroke-width: 1.12 }
+  .process-plate path[stroke-width="1.05"] { stroke-width: 1.42 }
+  .process-pages .step-head { grid-area: 2 / 1; margin-top: 13px }
+  .process-pages .step-head h3 { font-size: clamp(28px, 8.55vw, 41px) }
+  .process-pages .step-lede { font-size: clamp(21px, 5.8vw, 25px); margin-top: 6px }
+  .process-pages .step-body { grid-area: 3 / 1; margin-top: 11px }
+  .process-controls { margin-top: 7px; padding-top: 2px }
+  #steps .after-grid { padding-top: 34px }
+}
+@media (max-width: 365px), (min-width: 1000px) and (max-width: 1120px) {
+  .process-controls button { font-size: 13px; gap: 5px }
+  .process-controls button svg { width: 17px }
+}
+@media (max-width: 365px) {
+  .process-mast a { font-size: 12px }
+  .process-mast a svg { display: none }
+}
+@media (forced-colors: active) {
+  .process-rail::after { background: Highlight }
+  .process-plate::before { display: none }
+  .process-item input { appearance: auto }
+  .process-item input:checked::after { content: none }
+}
+/* Each object moves once when selected. The static drawing stays intact
+   when motion is reduced or when the process is outside the viewport. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .process-rail::after { transition: transform .43s var(--ease) }
+  .process-rail button, .process-controls button { transition: color .2s, opacity .2s }
+  .process-controls button svg { transition: translate .3s var(--ease) }
+  .process-controls button:first-child[aria-disabled="false"]:hover svg { translate: -4px 0 }
+  .process-controls button:last-child[aria-disabled="false"]:hover svg { translate: 4px 0 }
+  .process-in-view .step[aria-hidden="false"] :is(.step-head, .step-body, .process-plate svg) {
+    animation: process-enter .48s var(--ease) backwards;
+  }
+  .process-in-view .step[aria-hidden="false"] .step-body { animation-delay: .06s }
+  .process-in-view .step[aria-hidden="false"] .process-plate path {
+    stroke-dasharray: 1 1;
+    animation: process-engrave .88s var(--wait) var(--ease) backwards;
+  }
+  .process-in-view .step[aria-hidden="false"] .engraving-sun { animation: process-dawn 1.35s var(--ease) backwards }
+  .process-in-view .step[aria-hidden="false"] .engraving-birds { animation: process-flight 1.65s var(--ease) backwards }
+  .process-in-view .step[aria-hidden="false"] .engraving-measure path { animation-duration: 1.22s }
+  .process-in-view .step[aria-hidden="false"] .engraving-petal {
+    transform-origin: 0 0;
+    animation: process-petal .72s var(--ease) backwards;
+  }
+  .engraving-petal:nth-child(even) { animation-delay: .15s !important }
+  .process-in-view .step[aria-hidden="false"] .engraving-letter { animation: process-letter 1.06s var(--ease) backwards }
+  .process-in-view .step[aria-hidden="false"] .engraving-pen { animation: process-sign 1.04s .42s linear backwards }
+  .process-in-view .step[aria-hidden="false"] .engraving-signature path {
+    animation: process-engrave 1.04s .42s linear backwards;
+  }
+
+  @keyframes process-enter {
+    from { opacity: 0; transform: translateX(var(--entry)) }
+  }
+  @keyframes process-engrave {
+    from { stroke-dashoffset: 1; stroke-opacity: 0 }
+    24% { stroke-opacity: 1 }
+    to { stroke-dashoffset: 0; stroke-opacity: 1 }
+  }
+  @keyframes process-dawn { from { transform: translateY(24px) } }
+  @keyframes process-flight { from { transform: translate(-26px, 12px) } }
+  @keyframes process-petal { from { transform: scale(.58) rotate(-12deg); opacity: .25 } }
+  @keyframes process-letter { from { transform: translateY(40px) } }
+  @keyframes process-sign {
+    0% { transform: translate(-119px, 9px) }
+    12% { transform: translate(-98px, -4px) }
+    23% { transform: translate(-77px, 1px) }
+    37% { transform: translate(-103px, 14px) }
+    54% { transform: translate(-70px, -14px) }
+    65% { transform: translate(-75px, 10px) }
+    74% { transform: translate(-61px, 0) }
+    80% { transform: translate(-57px, 9px) }
+    89% { transform: translate(-37px, 3px) }
+    100% { transform: translate(0) }
+  }
+}
+@media print {
+  #steps { padding: 0; background: white }
+  .process-rail, .process-controls, .process-plate, .process-mast a, .process-pages .text-link { display: none }
+  #steps .process-spread, #steps .process-pages, #steps .process-pages .step { display: block }
+  .process-pages .step[aria-hidden="true"] { visibility: visible }
+  .process-pages .step { break-inside: avoid; margin-bottom: 18px }
+  .process-pages .step-num { display: block; font-size: 22px }
+  .process-pages .step-lede { font-size: 20px }
+  .process-item input { appearance: auto }
+  .process-item input:checked::after { content: none }
+}

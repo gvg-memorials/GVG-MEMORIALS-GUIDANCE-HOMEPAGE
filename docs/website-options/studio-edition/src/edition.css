@@ -1,0 +1,190 @@
+/* Two originals, each composed for its own proportions. */
+.folio.wide-view .scene-stack { transform:translateX(var(--drag,0px)) }
+.folio.wide-view .loupe { backdrop-filter:none; background:rgba(18,19,18,.15) }
+.folio .drift .stone-aperture { position:absolute; background:none }
+.folio .drift .stone-edge img {
+  inset:var(--top) auto auto var(--left);
+  width:var(--photo-w); height:var(--photo-h); max-width:none; max-height:none;
+  object-fit:fill; clip-path:var(--edge-mask)
+}
+.folio .coast .stone-aperture {
+  right:-4%; width:min(87%,1800px); height:100%;
+  mask-image:linear-gradient(90deg,transparent 2%,#000 38%);
+}
+.folio .coast .stone-edge { width:100%; flex:none }
+.folio .bronze { background:radial-gradient(ellipse at 74% 47%,#674b34 0%,#302823 36%,#141716 70%) }
+.folio .bronze .stone-aperture {
+  right:var(--edge); top:15%; width:53%; height:67%;
+  filter:drop-shadow(0 16px 12px #0d08056b)
+}
+.folio.plate-view:after { background:linear-gradient(90deg,#101413 0%,#101413b8 27%,transparent 47%),linear-gradient(#10141385,transparent 18%,transparent 80%,#101413b0) }
+.folio .frames button:has(.crop-1,.crop-2) span {background:#141716}
+.folio .frames :is(.crop-1,.crop-2){object-fit:contain}
+@media(max-width:730px) {
+  .folio.wide-view { --slot:max(128px,calc(var(--copy-top,48svh) - var(--header-h) - 4px)) }
+  .folio .bronze {background:radial-gradient(ellipse 86% 31% at 50% calc(var(--header-h) + var(--slot)*.5),#69513e,#2a2520 62%,#111512)}
+  .folio .bronze .stone-aperture {inset:var(--header-h) 4% auto;width:92%;height:var(--slot)}
+  .folio.plate-view:after {background:linear-gradient(#090c0e96,transparent 14%)}
+  .folio .coast .stone-aperture {
+    right:-12%;top:calc(var(--header-h) - 24px);width:124%;
+    height:calc(var(--slot) + 72px);
+    mask-image:linear-gradient(transparent 0%,#000 20%,#000 66%,transparent 100%);
+  }
+  .folio .coast .stone-edge {
+    width:min(100cqw,calc(100cqh * 1.8));
+    mask-image:linear-gradient(transparent,#000 14%,#000 77%,transparent);
+  }
+  .folio.wide-view:not(.plate-view):after {background:linear-gradient(#090c0ea8,transparent 23%,transparent calc(var(--copy-top) - 60px),#111512d6 var(--copy-top),#111512 calc(var(--copy-top) + 80px))}
+}
+
+/* Studio. The material name is the caption for the live illustration. */
+#stone { --reflection:#58616f; --studio-bg:#faf7f0; --studio-type:#24221e; --studio-light:#74532d; }
+#stone .stone-intro {
+  display:grid;grid-template-columns:1fr auto;align-items:center;
+  gap:7px 14px;margin-bottom:10px
+}
+#stone .stone-intro .stone-kicker {display:block;grid-column:1/-1;margin:0;font-weight:570;letter-spacing:.18em}
+#stone .stone-intro #stone-title {
+  font:460 clamp(46px,5.15vw,87px)/1.08 var(--serif);letter-spacing:-.048em;
+  color:var(--studio-type);white-space:nowrap;margin:0
+}
+#stone .stone-intro #stone-title.long-name {font-size:clamp(36px,4.45vw,75px)}
+#stone .stone-intro #stone-title em {font-style:italic; font-weight:455}
+#stone .compare-granite {
+  font:530 15px/1.28 var(--studio-ui);color:var(--studio-light);gap:9px;
+  position:relative;justify-self:end;min-width:44px;text-align:left
+}
+#stone .compare-granite::after {
+  content:'';height:1px;position:absolute;bottom:6px;inset-inline:0;background:currentColor;
+  opacity:.55;transform-origin:left;transition:transform .26s
+}
+#stone .compare-granite:hover::after {transform:scaleX(.8)}
+#stone .daylight {position:relative;isolation:isolate;overflow:hidden}
+#stone .daylight::before,#stone .daylight::after {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+#stone .daylight::before {
+  background:radial-gradient(ellipse at 48% 54%,var(--reflection),transparent 71%);
+  opacity:.25
+}
+#stone .daylight::after {
+  background:linear-gradient(128deg,transparent 18%,#fffdf620 31%,#fffdf685 33%,transparent 54%,#fffdf676 56%,transparent 78%);
+  mask-image:radial-gradient(ellipse,#000 32%,transparent 74%)
+}
+#stone .sample-caption {font:500 20px/1.2 var(--serif);letter-spacing:-.025em;margin-right:auto}
+#stone .stone-count {color:#605748}
+#stone .stone-intro+figure {margin-top:0}
+#stone .stone-reset,#stone .stone-spin {font-size:15px}
+#stone .stone-reset {min-width:92px;justify-content:end}
+#stone .stone-display figcaption {border-block:1px solid var(--studio-rule);padding:3px 0}
+#stone .stone-row button[aria-pressed=true] {font-weight:570}
+#stone .stone-note {color:#595345}
+#stone .stone-option input:checked+img {outline:2px solid #875926}
+@media(min-width:996px){
+  #stone .stone-layout {max-width:1690px;margin:auto}
+  #stone .stone-chosen {border-top:1px solid var(--studio-rule);padding-top:5px}
+  #stone .sample-caption {font-size:24px}
+  #stone .stone-kicker {padding-top:8px}
+}
+@media(max-width:995px){
+  #stone {padding-block:24px 32px}
+  #stone .stone-intro {margin-bottom:6px;gap:4px 8px}
+  #stone .stone-intro .stone-kicker {font-size:12px}
+  #stone .stone-intro #stone-title {font-size:clamp(32px,10.1vw,56px)}
+  #stone .stone-intro #stone-title.long-name {font-size:clamp(25px,8.3vw,50px)}
+  #stone .compare-granite {font-size:14px;gap:5px}
+  #stone .stone-reset,#stone .stone-spin {font-size:14px;min-width:auto}
+  #stone .stone-display figcaption {padding:0}
+  #stone .stone-display canvas {width:min(100%,46svh)}
+  #stone .stone-chosen button.stone-palette {font-size:14px;width:auto}
+  #stone .sample-caption {font-size:clamp(18px,5.3vw,24px)}
+}
+@media(max-width:535px) {
+  #stone .stone-intro {position:relative;padding-top:5px}
+  #stone .stone-intro .stone-kicker {min-height:21px}
+  #stone .compare-granite {position:absolute;right:0;top:-9px;min-height:44px}
+  #stone .stone-intro #stone-title,#stone .stone-intro #stone-title.long-name {grid-column:1/-1;font-size:clamp(34px,10.6vw,48px)}
+  #stone .stone-intro #stone-title.long-name {font-size:clamp(31px,10vw,45px)}
+  #stone .sample-caption {font-size:19px}
+}
+@media(min-width:536px) and (max-width:720px) {
+  #stone .stone-intro #stone-title.long-name {font-size:7.4vw}
+}
+@media(min-width:996px) and (max-width:1150px){
+  #stone .stone-intro #stone-title.long-name{font-size:3.9vw}
+  #stone .compare-granite{font-size:14px}
+  #stone .compare-granite svg{display:none}
+}
+@media(max-width:375px) {
+  #stone .sample-caption {font:500 14px var(--sans);letter-spacing:0}
+  #stone .stone-chosen button.stone-palette {font-size:13px}
+  #stone .compare-granite svg {display:none}
+}
+@media(max-width:355px) {
+  #stone .stone-intro .stone-kicker {font-size:11px;letter-spacing:.09em}
+  #stone .stone-chosen>.sample-caption {max-width:76px}
+}
+/* Compare two full-resolution engravings without shrinking the lettering. */
+body:has(.granite-comparison[open]) {overflow:hidden}
+.granite-comparison {
+  position:fixed;inset:0;margin:auto;max-width:none;max-height:95dvh;overflow:auto;
+  width:min(95%,920px,115svh);box-sizing:border-box;overscroll-behavior:contain;
+  background:#fcfaf4;color:#28251f;border:0;padding:12px clamp(17px,3vw,42px) 24px;
+  font:450 16px/1.4 var(--sans);--accent:#77542b;--line:#cec3b2;
+}
+.granite-comparison::backdrop {background:#15130ec4;backdrop-filter:blur(5px)}
+.granite-comparison header {display:flex;justify-content:space-between;align-items:center}
+.granite-comparison header p {font:560 12px var(--sans);color:var(--accent);letter-spacing:.17em;text-transform:uppercase}
+.granite-comparison button {appearance:none;border:none;border-radius:0;background:transparent;color:inherit;font:inherit;min-height:44px;cursor:pointer}
+.granite-comparison button.dismiss {font:300 32px/1 var(--sans);width:44px;margin-right:-9px}
+.granite-comparison #comparison-title {font:465 clamp(34px,5vw,62px)/1.02 var(--serif);letter-spacing:-.047em;margin:0 0 20px}
+.granite-comparison #comparison-title em {font-style:italic;color:var(--accent)}
+.granite-picks,.keep-granite {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,36px)}
+.granite-picks {margin-bottom:18px}
+.granite-picks label {display:flex;position:relative;align-items:center;gap:9px;min-width:0;border-block:1px solid var(--line)}
+.granite-picks label span {width:28px;height:28px;background-size:cover;position:absolute;pointer-events:none}
+.granite-picks select {
+  appearance:none;width:100%;cursor:pointer;min-height:54px;background:none;color:#29241e;
+  font:500 18px/1.25 var(--sans);padding:0 21px 0 40px;border:0;border-radius:0;
+}
+.granite-picks svg {position:absolute;right:3px;width:14px;pointer-events:none}
+.split-granite {position:relative;aspect-ratio:2/1;background:#ede8de;box-shadow:0 10px 22px -10px #3d2d204a}
+.split-granite canvas {position:absolute;width:100%;height:100%;display:block;inset:0}
+.split-granite canvas:first-child {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.split-granite canvas:nth-child(2) {clip-path:inset(0 0 0 var(--split))}
+.split-granite input {
+  width:100%;height:calc(100% + 24px);position:absolute;inset:0;margin:0;opacity:0;
+  appearance:none;background:transparent;cursor:ew-resize;touch-action:pan-y
+}
+.split-granite input::-webkit-slider-thumb {appearance:none;width:1px;height:100%;background:transparent}
+.split-granite input::-moz-range-thumb {width:1px;height:100%;background:transparent;border:0}
+.split-granite:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:5px}
+.split-mark {
+  position:absolute;inset:0 auto -2px var(--split);transform:translateX(-50%);
+  background:#fffaf0;box-shadow:0 0 3px #554635;width:2px;pointer-events:none
+}
+.split-mark i {
+  position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);width:41px;height:41px;
+  background:#fffdf7;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 2px 10px #211c1636;color:var(--accent)
+}
+.split-mark i:before,.split-mark i:after {content:'';width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 0 1.5px 1.5px}
+.split-mark i:after {transform:rotate(225deg)}
+.granite-comparison #comparison-hint {font-size:15px;color:#5a5146;text-align:center;margin:32px 0 22px}
+.keep-granite button {display:block;padding:10px 8px;border:1px solid #554634;font-size:16px;min-height:53px;font-weight:550;line-height:1.3;text-wrap:balance}
+.keep-granite button:hover,.keep-granite button:focus-visible {color:var(--paper);background:#332d24}
+.keep-granite button:disabled {opacity:.5}
+.granite-comparison .comparison-disclaimer {font:420 14px/1.4 var(--sans);color:#595345;text-align:center;margin:17px 0 0}
+@media(max-width:620px) {
+  .granite-comparison {width:100%;padding-inline:5.4vw}
+  .granite-comparison #comparison-title {font-size:9.4vw;margin-bottom:22px}
+  .granite-picks label span {display:none}
+  .granite-picks select {padding:0 14px 0 0;font:550 16px/1.25 var(--sans);letter-spacing:-.03em}
+  .granite-picks svg {width:11px;right:0}
+  .keep-granite button {font-size:15px}
+  .granite-comparison #comparison-hint {font-size:14px}
+}
+@media(max-width:360px) {
+  .granite-picks select {font-family:var(--serif);letter-spacing:-.04em}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .granite-comparison[open] {animation:unfold .27s ease-out}
+}
