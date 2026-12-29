@@ -22,73 +22,148 @@
     const frame=q('[data-frame="'+id+'"]',grid);
     return {title,caption,frame,trigger:frame.closest('button')};
   });
+  // The caption travels in the same figure as its photograph, even mid-swipe.
+  const openLabel=tx('View full stone','Ver lápida completa');
   closeup.innerHTML=`<div class="story-page">
     <div class="story-intro">
-      <p class="eyebrow">01 &nbsp;/&nbsp; ${tx('In detail','En detalle')}</p>
-      <h2 id="details-title">${tx('The things we<br><em>remember.</em>','Lo que<br><em>recordamos.</em>')}</h2>
+      <div class="story-folio" aria-hidden="true">
+        <span class="eyebrow">${tx('In detail','En detalle')}</span>
+        <span class="story-rule"></span>
+        <span class="story-count"><b>01</b> / ${two(stories.length)}</span>
+      </div>
+      <h2 id="details-title"><span class="sr-only">${tx('In detail','En detalle')}. </span>${tx('The things we<br><em>remember.</em>','Lo que<br><em>recordamos.</em>')}</h2>
+    </div>
+    <div class="study" role="group" aria-label="${tx('Engravings','Grabados')}" aria-roledescription="${tx('carousel','carrusel')}">
+      ${stories.map((s,i)=>`<figure class="story-slide" role="group" aria-label="${i+1} ${tx('of','de')} ${stories.length}">
+        <button type="button" class="study-open" aria-haspopup="dialog" aria-label="${openLabel} — ${s.title}">
+          <span class="study-photo"></span>
+          <span class="study-line">
+            <span class="swipe-hint" aria-hidden="true"><svg width="28" height="12" viewBox="0 0 28 12" fill="none" stroke="currentColor"><path d="M6 1 1 6l5 5M1 6h26m-5-5 5 5-5 5"/></svg>${tx('Swipe','Deslice')}</span>
+            <span class="expand">${openLabel} ${arrow}</span>
+          </span>
+        </button>
+        <figcaption><h3>${s.title}</h3><p>${s.caption}</p></figcaption>
+      </figure>`).join('')}
     </div>
     <div class="story-options">
       <div class="story-list" role="group" aria-label="${tx('Choose an engraving','Elegir un grabado')}">
-        ${stories.map((s,i)=>`<div class="story-item">
-          <button type="button" aria-pressed="false"><small>${two(i+1)}</small>${s.title}${arrow}</button>
-          <div class="fold"><p>${s.caption}</p></div>
-        </div>`).join('')}
+        <button class="story-prev" type="button" aria-label="${tx('Previous photograph','Fotografía anterior')}">${arrow}</button>
+        ${stories.map(s=>`<button class="story-thumb" type="button" aria-label="${s.title}"></button>`).join('')}
+        <button class="story-next" type="button" aria-label="${tx('Next photograph','Fotografía siguiente')}">${arrow}</button>
       </div>
+      <span class="sr-only" role="status" aria-atomic="true"></span>
       <a class="all-stones" href="#gallery">${tx('Browse all '+total+' memorials','Ver las '+total+' obras')} ${arrow}</a>
     </div>
-    <figure class="study">
-      <button type="button" class="study-open" aria-haspopup="dialog">
-        <span class="study-photo"></span>
-        <span class="expand">${tx('View full stone','Ver lápida completa')} ${arrow}</span>
-      </button>
-    </figure>
   </div>`;
   cover.after(closeup);
-  const sheet=q('.story-page',closeup), target=q('.study-open',sheet);
-  const photo=q('.study-photo',target);
-  const storyButtons=qa('.story-item button',sheet);
-  let active=-1;
-  function pick(index){
-    if(active===index)return;
-    active=index;
-    const s=stories[index];
-    storyButtons.forEach((el,i)=>{
-      el.setAttribute('aria-pressed',i===index);
-      el.nextElementSibling.setAttribute('aria-hidden',i!==index);
-    });
-    target.setAttribute('aria-label',q('.expand',target).textContent.trim()+' — '+s.title);
-    photo.style.aspectRatio=s.frame.style.getPropertyValue('--ratio');
-    const stone=s.frame.cloneNode(true);
-    q('img',stone).loading='eager';
-    q('img',stone).alt='';
-    photo.replaceChildren(stone);
-    if (!reduce.matches) {
-      stone.animate([{clipPath:'inset(0 0 100% 0)',opacity:.6},{clipPath:'inset(0)',opacity:1}],{duration:550,easing:'cubic-bezier(.2,.74,.3,1)'});
-    }
-  }
-  target.addEventListener('click',()=>{
-    viewer.addEventListener('close',()=>{
-      if(location.hash!=='#contact-form')target.focus({preventScroll:true});
-    },{once:true});
-    stories[active].trigger.click();
+
+  const rail=q('.study',closeup), slides=qa('.story-slide',rail);
+  const thumbs=qa('.story-thumb',closeup), count=q('.story-count b',closeup);
+  const prevPhoto=q('.story-prev',closeup), nextPhoto=q('.story-next',closeup);
+  const status=q('[role=status]',closeup), rule=q('.story-rule',closeup);
+  const last=stories.length-1;
+  let active=-1, announceTimer;
+  slides.forEach((slide,i)=>{
+    const stone=stories[i].frame.cloneNode(true);
+    const img=q('img',stone);
+    img.alt='';
+    img.draggable=false;
+    img.loading='eager';
+    q('.study-photo',slide).append(stone);
+    thumbs[i].append(stone.cloneNode(true));
+    const open=q('.study-open',slide);
+    open.onclick=()=>{
+      viewer.addEventListener('close',()=>{
+        if(location.hash!=='#contact-form')open.focus({preventScroll:true});
+      },{once:true});
+      stories[i].trigger.click();
+    };
+    thumbs[i].onclick=()=>goToStory(i);
   });
-  pick(0);
-  // Scroll selects a detail on wide screens. A manual choice takes priority.
-  const sticky=matchMedia('(min-width:960px) and (min-height:730px) and (prefers-reduced-motion:no-preference)');
-  let locked=false, pending=false;
-  storyButtons.forEach((el,i)=>el.onclick=()=>{locked=true;pick(i);});
-  function trackStory(){
-    pending=false;
-    if(!sticky.matches||viewer.open)return;
-    const rect=closeup.getBoundingClientRect();
-    if(rect.bottom<=0||rect.top>=innerHeight){locked=false;return;}
-    const progress=bounded((76-rect.top)/Math.max(1,rect.height-sheet.offsetHeight));
-    if(!locked)pick(Math.min(2,Math.floor(progress*3)));
+
+  const stride=()=>(rail.scrollWidth-rail.clientWidth)/last;
+  function syncStory(){
+    const position=bounded(rail.scrollLeft/(stride()||1),0,last);
+    rule.style.setProperty('--progress',(position+1)/stories.length);
+    const index=Math.round(position);
+    if(index===active)return;
+    const moveFocus=rail.contains(document.activeElement) && document.activeElement!==rail;
+    const initial=active<0;
+    active=index;
+    count.textContent=two(index+1);
+    slides[index].inert=false;
+    slides[index].removeAttribute('aria-hidden');
+    if(moveFocus)q('.study-open',slides[index]).focus({preventScroll:true});
+    slides.forEach((slide,i)=>{
+      if(i!==index){
+        slide.inert=true;
+        slide.setAttribute('aria-hidden','true');
+      }
+      thumbs[i].setAttribute('aria-pressed',i===index);
+    });
+    prevPhoto.setAttribute('aria-disabled',index===0);
+    nextPhoto.setAttribute('aria-disabled',index===last);
+    clearTimeout(announceTimer);
+    if(!initial)announceTimer=setTimeout(()=>{
+      status.textContent=stories[index].title+'. '+stories[index].caption;
+    },250);
   }
-  function requestTrack(){if(!pending){pending=true;requestAnimationFrame(trackStory);}}
-  window.addEventListener('scroll',requestTrack,{passive:true});
-  window.addEventListener('resize',requestTrack);
-  requestTrack();
+  function goToStory(index,instant=false){
+    rail.scrollTo({left:bounded(index,0,last)*stride(),behavior:instant||reduce.matches?'instant':'smooth'});
+  }
+  prevPhoto.onclick=()=>{if(active>0)goToStory(active-1);};
+  nextPhoto.onclick=()=>{if(active<last)goToStory(active+1);};
+  closeup.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('a'))return;
+    const keys={ArrowLeft:active-1,ArrowRight:active+1,Home:0,End:last};
+    if(!Object.hasOwn(keys,e.key))return;
+    e.preventDefault();
+    const dest=bounded(keys[e.key],0,last);
+    if(e.target.closest('.story-thumb'))thumbs[dest].focus({preventScroll:true});
+    goToStory(dest);
+  });
+  rail.addEventListener('scroll',syncStory,{passive:true});
+  syncStory();
+  let width=rail.clientWidth;
+  new ResizeObserver(()=>{
+    if(width===rail.clientWidth)return;
+    width=rail.clientWidth;
+    goToStory(active,true);
+  }).observe(rail);
+
+  // Let iOS handle swipes, page scrolling and pinch zoom. Only emulate dragging for a mouse.
+  let drag=null, dragged=false;
+  rail.addEventListener('pointerdown',e=>{
+    dragged=false;
+    if(e.pointerType==='mouse' && e.button===0)
+      drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft,index:active};
+  });
+  rail.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=drag.x-e.clientX;
+    if(!dragged){
+      if(Math.abs(dx)<7)return;
+      dragged=true;
+      rail.setPointerCapture(e.pointerId);
+      rail.classList.add('dragging');
+    }
+    rail.scrollLeft=drag.left+dx;
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    const {x,index}=drag;
+    drag=null;
+    if(!dragged)return;
+    const dx=x-e.clientX;
+    rail.classList.remove('dragging');
+    goToStory(index+(Math.abs(dx)>Math.min(60,stride()*.15)?Math.sign(dx):0));
+  }
+  rail.addEventListener('pointerup',endDrag);
+  rail.addEventListener('pointercancel',endDrag);
+  rail.addEventListener('lostpointercapture',endDrag);
+  rail.addEventListener('click',e=>{
+    if(dragged && e.detail){e.preventDefault();e.stopPropagation();}
+  },true);
 
   // Switch one accessible set of photographs between two reading densities.
   const title=q('h2',heading);
