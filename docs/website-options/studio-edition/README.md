@@ -33,6 +33,6 @@ Open [the homepage](http://127.0.0.1:4183/), [Design studio](http://127.0.0.1:41
 
 The public build uses the repository’s own Cormorant Garamond and Inter files and leaves the sound switch off the page. The local full edition includes its own Cormorant Garamond and DM Sans files, both font licenses and optional ambience. No additional media files are tracked in this option.
 
-After changing the studio, compare two stone colors, change the lettering and save a sample. Step through all five chapters and repeat in Spanish. For gallery changes, check that the magnifier, full photo and saved selection refer to the same stone.
+After changing the studio, compare two stone colors, change the lettering and save a sample. Step through all five chapters and repeat in Spanish. Under [In detail](http://127.0.0.1:4183/#details), check that all three photographs stay clear on hover. Open each photo and confirm that the full view and saved selection refer to the same stone.
 
 See [design choices and review checklist](DESIGN.md).

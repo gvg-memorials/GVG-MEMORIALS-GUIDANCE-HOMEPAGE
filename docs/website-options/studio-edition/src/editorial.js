@@ -15,12 +15,12 @@
   closeup.setAttribute('aria-labelledby','details-title');
   const total=qa('.completed-card',grid).length;
   const stories=[
-    [2,.261,.742,tx('An anchor in the sand','Un ancla en la arena'),tx('An anchor rests just above the shells. A few lines in the water catch the last light of the day.','Un ancla descansa junto a las conchas. Unos trazos sobre el agua captan la última luz del día.')],
-    [3,.184,.297,tx('Above the pines','Sobre los pinos'),tx('The wings of an eagle cross a line of pines. Both stand out against the grain of Oxford Gray granite.','Las alas de un águila se cruzan con una hilera de pinos. Ambas figuras resaltan en el granito Oxford Gray.')],
-    [12,.858,.215,tx('A pair of swallows','Dos golondrinas'),tx('Two swallows face each other across the name. The tips of their wings follow the border.','Dos golondrinas se miran a ambos lados del nombre. Las puntas de sus alas siguen el borde.')]
-  ].map(([id,x,y,title,caption])=>{
+    [2,tx('An anchor in the sand','Un ancla en la arena'),tx('An anchor rests just above the shells. A few lines in the water catch the last light of the day.','Un ancla descansa junto a las conchas. Unos trazos sobre el agua captan la última luz del día.')],
+    [3,tx('Above the pines','Sobre los pinos'),tx('The wings of an eagle cross a line of pines. Both stand out against the grain of Oxford Gray granite.','Las alas de un águila se cruzan con una hilera de pinos. Ambas figuras resaltan en el granito Oxford Gray.')],
+    [12,tx('A pair of swallows','Dos golondrinas'),tx('Two swallows face each other across the name. The tips of their wings follow the border.','Dos golondrinas se miran a ambos lados del nombre. Las puntas de sus alas siguen el borde.')]
+  ].map(([id,title,caption])=>{
     const frame=q('[data-frame="'+id+'"]',grid);
-    return {id,x,y,title,caption,frame,source:q('img',frame),trigger:frame.closest('button')};
+    return {title,caption,frame,trigger:frame.closest('button')};
   });
   closeup.innerHTML=`<div class="story-page">
     <div class="story-intro">
@@ -37,36 +37,17 @@
       <a class="all-stones" href="#gallery">${tx('Browse all '+total+' memorials','Ver las '+total+' obras')} ${arrow}</a>
     </div>
     <figure class="study">
-      <button type="button" class="lens-target" aria-haspopup="dialog">
-        <span class="polaroid"></span><span class="magnifier" aria-hidden="true"></span>
+      <button type="button" class="study-open" aria-haspopup="dialog">
+        <span class="study-photo"></span>
+        <span class="expand">${tx('View full stone','Ver lápida completa')} ${arrow}</span>
       </button>
-      <figcaption><span>${tx('Move over the stone to magnify','Pase el cursor para ampliar')}</span>
-      <button class="expand" type="button" aria-haspopup="dialog">${tx('View full stone','Ver lápida completa')} ${arrow}</button></figcaption>
     </figure>
   </div>`;
   cover.after(closeup);
-  const sheet=q('.story-page'), lens=q('.magnifier'), target=q('.lens-target');
-  const storyButtons=qa('.story-item button');
-  const full=q('.expand',sheet);
-  let active=-1, dragging=null, suppress=false;
-  function placeLens(x,y) {
-    const bounds=target.getBoundingClientRect();
-    const r=lens.offsetWidth/2;
-    if(!bounds.width||!r)return;
-    const u=bounded(x*bounds.width,r,bounds.width-r);
-    const v=bounded(y*bounds.height,r,bounds.height-r);
-    lens.style.transform='translate3d('+(u-r)+'px,'+(v-r)+'px,0)';
-    const inset=q('.stone-aperture',lens);
-    if(inset){
-      inset.style.width=bounds.width+'px';
-      inset.style.height=bounds.height+'px';
-      inset.style.transform='translate3d('+(r-u*1.95)+'px,'+(r-v*1.95)+'px,0) scale(1.95)';
-    }
-  }
-  function settle(){
-    const s=stories[active];
-    if(s)placeLens(s.x,s.y);
-  }
+  const sheet=q('.story-page',closeup), target=q('.study-open',sheet);
+  const photo=q('.study-photo',target);
+  const storyButtons=qa('.story-item button',sheet);
+  let active=-1;
   function pick(index){
     if(active===index)return;
     active=index;
@@ -75,41 +56,23 @@
       el.setAttribute('aria-pressed',i===index);
       el.nextElementSibling.setAttribute('aria-hidden',i!==index);
     });
-    target.setAttribute('aria-label',tx('Enlarge engraving. ','Ampliar grabado. ')+s.title);
-    target.style.aspectRatio=s.frame.style.getPropertyValue('--ratio');
+    target.setAttribute('aria-label',q('.expand',target).textContent.trim()+' — '+s.title);
+    photo.style.aspectRatio=s.frame.style.getPropertyValue('--ratio');
     const stone=s.frame.cloneNode(true);
     q('img',stone).loading='eager';
     q('img',stone).alt='';
-    q('.polaroid').replaceChildren(stone);
-    lens.replaceChildren(stone.cloneNode(true));
-    settle();
+    photo.replaceChildren(stone);
     if (!reduce.matches) {
       stone.animate([{clipPath:'inset(0 0 100% 0)',opacity:.6},{clipPath:'inset(0)',opacity:1}],{duration:550,easing:'cubic-bezier(.2,.74,.3,1)'});
-      lens.animate([{opacity:0,scale:.66},{opacity:1,scale:1}],{delay:300,duration:480,fill:'backwards',easing:'cubic-bezier(.2,.74,.3,1)'});
     }
   }
-  function revealStone(from){
-    const s=stories[active];
-    viewer.addEventListener('close',()=>{if(location.hash!=='#contact-form')from.focus({preventScroll:true});},{once:true});
-    s.trigger.click();
-  }
-  target.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary)return;
-    suppress=false;dragging=[e.clientX,e.clientY];
-    target.setPointerCapture(e.pointerId);
+  target.addEventListener('click',()=>{
+    viewer.addEventListener('close',()=>{
+      if(location.hash!=='#contact-form')target.focus({preventScroll:true});
+    },{once:true});
+    stories[active].trigger.click();
   });
-  target.addEventListener('pointermove',e=>{
-    if(!e.isPrimary||(e.pointerType!=='mouse'&&!dragging))return;
-    if(dragging&&Math.hypot(e.clientX-dragging[0],e.clientY-dragging[1])>6)suppress=true;
-    const r=target.getBoundingClientRect();
-    placeLens((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
-  });
-  target.onpointerleave=e=>{if(e.pointerType==='mouse')settle();};
-  target.onpointerup=target.onpointercancel=()=>dragging=null;
-  target.onclick=e=>{if(!suppress||!e.detail)revealStone(target);};
-  full.onclick=()=>revealStone(full);
   pick(0);
-  new ResizeObserver(settle).observe(target);
   // Scroll selects a detail on wide screens. A manual choice takes priority.
   const sticky=matchMedia('(min-width:960px) and (min-height:730px) and (prefers-reduced-motion:no-preference)');
   let locked=false, pending=false;

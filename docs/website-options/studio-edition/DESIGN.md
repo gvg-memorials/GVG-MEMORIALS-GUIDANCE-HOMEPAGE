@@ -8,6 +8,7 @@ An optional presentation of the GVG Memorials website. The production pages and 
 | --- | --- | --- |
 | Homepage photography | Use the 1,800 px originals for the coastal engraving and bronze plaque. Hold their scale steady while the copy changes. | Retain a slow push into the smaller images. |
 | Photo framing | Keep both birds near the center of the coastal scene and leave all four sides of the bronze frame visible. | Crop both photographs to the same size. |
+| In detail | Place the full-view label below the photograph. Tapping either opens the same viewer. | Overlay a button on the engraving or repeat the control. |
 | Studio heading | Set the chosen granite name in Cormorant Garamond with an italic accent. | Keep the same title for every finish. |
 | Studio light | Reflect a little of the chosen color onto ivory. | Fill the entire background with stone grain. |
 | Inscription | Offer a front view alongside the turntable. | Require visitors to find a level angle by dragging. |

@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "src"
 REPO = HERE.parents[2]
 EXTRA_CARD = re.compile(r'<figure class="completed-card recent-work">.*?</figure>', re.S)
-STUDIES = re.compile(r"const stories=\[.*?\]\.map\(\(\[id,x,y,title,caption\]\)", re.S)
+STUDIES = re.compile(r"const stories=\[.*?\]\.map\(\(\[id,(?:x,y,)?title,caption\]\)", re.S)
 MEDIA = re.compile(r"\bassets/[\w./-]+\.(?:webp|wav|woff2|svg|png|jpg)\b")
 LICENSES = ("Alegreya", "Alegreya-SC", "Pinyon-Script")
 # Use fonts already in this repository for the standalone build.
@@ -39,7 +39,10 @@ def add_gallery(pages, gallery):
     details = STUDIES.search((gallery / "editorial.js").read_text(encoding="utf-8"))
     if not details:
         raise ValueError("Could not identify the three detail studies")
-    pages["editorial.js"] = STUDIES.sub(lambda _: details[0], pages["editorial.js"], count=1)
+    # Older local archives included two coordinates after each photo ID.
+    stories = details[0].replace("[id,x,y,title,caption]", "[id,title,caption]")
+    stories = re.sub(r"\[(\d+),\.\d+,\.\d+,tx\(", r"[\1,tx(", stories)
+    pages["editorial.js"] = STUDIES.sub(lambda _: stories, pages["editorial.js"], count=1)
     return set(files)
 
 
