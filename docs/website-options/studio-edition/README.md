@@ -11,7 +11,7 @@ cd docs/website-options/studio-edition
 python3 build.py --serve
 ```
 
-Open [the homepage](http://127.0.0.1:4183/), [Design studio](http://127.0.0.1:4183/#stone), [Our process](http://127.0.0.1:4183/#steps) or [the Spanish version](http://127.0.0.1:4183/?lang=es). Use the slideshow arrows to check the sunset and bronze photos. Press Control-C to stop the server.
+Open [the homepage](http://127.0.0.1:4183/), [Design studio](http://127.0.0.1:4183/#stone), [Our process](http://127.0.0.1:4183/#steps) or [the Spanish version](http://127.0.0.1:4183/?lang=es). Review [the sunset](http://127.0.0.1:4183/?slide=2) and [the bronze](http://127.0.0.1:4183/?slide=3) with the slideshow paused. Choose Play to resume. Press Control-C to stop the server.
 
 - `python3 build.py --check` validates the two galleries, granite samples and media references in a temporary build.
 - `python3 build.py` writes a standalone public preview to the ignored `dist/` folder here. The repository root and Netlify settings stay unchanged.

@@ -180,7 +180,10 @@
     timer.onfinish=()=>{if(epoch===token&&running)select(active+1);};
     updateTransport();
   };
-  select(0);
+  // A direct photo link stays on the chosen slide until Play is pressed.
+  const opening=new URLSearchParams(location.search).get('slide');
+  const direct=/^[1-9]$/.test(opening) && Number(opening)<=slides.length;
+  select(direct ? Number(opening)-1 : 0,direct);
   thumb.forEach((el,i)=>el.onclick=()=>select(i,true));
   $('.prev').onclick=()=>select(active-1,true);
   $('.next').onclick=()=>select(active+1,true);
