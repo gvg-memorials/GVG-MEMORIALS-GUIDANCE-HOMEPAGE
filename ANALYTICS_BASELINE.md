@@ -49,16 +49,25 @@ The verified form lead conversion rate is `4 / 1,856 = 0.22%`.
 
 ## Conversion Definitions
 
-### Primary lead
+### Contact form
 
-`generate_lead` is the primary GA4 lead event.
+- `contact_form_start` records the first visitor edit per page. Focusing a field,
+  following a link to the form, and filling in a suggested message automatically
+  do not count.
+- `contact_form_submit` records a submission that passes validation. It does
+  not confirm delivery.
+- `generate_lead` records a successful form submission once, when the browser
+  reaches the English or Spanish confirmation page with a pending submission
+  in session storage. A refresh or a direct visit alone does not count.
 
-- Contact form: sent only after a valid submission reaches the thank-you route
-  in the same browser session.
-- Phone: sent on the first click-to-call action in a browser session.
+Filter `generate_lead` by `method = contact_form` when comparing with historical
+data. Older totals also included phone and text taps. Use verified Netlify
+submissions for the count of external inquiries.
 
-This prevents a phone click from being counted once as `phone_click` and again
-as a separate conversion.
+### Phone and text intent
+
+`phone_click` and `text_click` record taps, including repeated taps. The site
+cannot confirm that a call connected or a text was sent.
 
 ### Appointment intent
 
@@ -71,6 +80,7 @@ an appointment was completed.
 These remain available for funnel analysis but are not key events:
 
 - `phone_click`
+- `text_click`
 - `email_click`
 - `gallery_inquiry_click`
 - `contact_form_submit`
@@ -95,16 +105,15 @@ The GA4-reserved `purchase` key event has no stream data and is ignored.
 
 ## Clean Measurement Window
 
-Use July 23, 2026 as day one of the clean conversion window.
-
-For the next 30 days:
+The original measurement window began July 23, 2026. Start a new 30-day
+window after deploying these definitions, since earlier form starts included
+visitors who only focused the form.
 
 1. Treat Netlify totals as gross reach.
 2. Count verified Netlify submissions as confirmed form leads.
-3. Count GA4 `generate_lead` by `method` for form and phone intent.
-4. Report `appointment_click` separately from leads.
-5. Do not add `phone_click` to `generate_lead`; that would double-count calls.
-6. Exclude known owner or developer tests from the verified form lead total.
+3. Compare GA4 `generate_lead` for `method = contact_form` with verified leads.
+4. Report `phone_click`, `text_click`, and `appointment_click` separately.
+5. Exclude known owner or developer tests from the verified form lead total.
 
 Internal staff should choose **Continue without** in the analytics choices on
 each browser used for website QA. This keeps that browser out of GA4 while
@@ -121,7 +130,8 @@ At each review, report:
 - gross Netlify visitors and pageviews
 - Google referrals
 - verified form leads
-- GA4 phone leads
+- GA4 form leads
+- phone and text taps
 - appointment clicks
 - verified form conversion rate
 - consented key-event rate, reported separately

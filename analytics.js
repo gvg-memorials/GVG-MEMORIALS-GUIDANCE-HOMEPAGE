@@ -5,7 +5,6 @@
   const measurementId = "G-JSMJEPF8ZV";
   const consentStorageKey = "gvg_analytics_consent";
   const leadContextStorageKey = "gvg_contact_lead_context_v1";
-  const phoneLeadStorageKey = "gvg_phone_lead_tracked_v1";
   let analyticsRequested = false;
 
   const readConsent = () => {
@@ -162,32 +161,11 @@
 
     if (href.startsWith("tel:")) {
       sendEvent("phone_click", { contact_location: location });
-      let phoneLeadTracked = false;
-      try {
-        phoneLeadTracked = window.sessionStorage.getItem(phoneLeadStorageKey) === "true";
-      } catch (_) {
-        // A call click can still be measured when session storage is unavailable.
-      }
-
-      if (
-        !phoneLeadTracked &&
-        sendEvent("generate_lead", {
-          method: "phone",
-          contact_location: location,
-        })
-      ) {
-        try {
-          window.sessionStorage.setItem(phoneLeadStorageKey, "true");
-        } catch (_) {
-          // Duplicate suppression is best-effort when session storage is unavailable.
-        }
-      }
       return;
     }
 
     if (href.startsWith("sms:")) {
       sendEvent("text_click", { contact_location: location });
-      sendEvent("generate_lead", { method: "text", contact_location: location });
       return;
     }
 
@@ -243,16 +221,16 @@
     };
 
     let formStarted = false;
-    const trackFormStart = () => {
-      if (formStarted) return;
-      formStarted = true;
-      sendEvent("contact_form_start", {
+    const trackFormStart = (event) => {
+      if (formStarted || !event.isTrusted) return;
+      if (event.target.type === "hidden" || event.target.name === "bot-field") return;
+      formStarted = sendEvent("contact_form_start", {
         form_name: "contact",
         ...getLeadContext(),
       });
     };
 
-    contactForm.addEventListener("focusin", trackFormStart);
+    contactForm.addEventListener("input", trackFormStart);
     contactForm.addEventListener("change", trackFormStart);
 
     const optionalDetails = contactForm.querySelector(".contact-form-details");
@@ -266,7 +244,9 @@
       });
     }
 
-    contactForm.addEventListener("submit", () => {
+    // Let the form's own submit handler validate the fields and block repeat sends first.
+    window.addEventListener("submit", (event) => {
+      if (event.target !== contactForm) return;
       const invalidFields = Array.from(contactForm.querySelectorAll(":invalid"))
         .map((field) => field.getAttribute("name"))
         .filter(Boolean);
@@ -288,14 +268,17 @@
         return;
       }
 
+      if (event.defaultPrevented || consentState !== "granted") return;
+      if (contactForm.querySelector('input[name="bot-field"]')?.value) return;
+
       const leadContext = getLeadContext();
       sendEvent("contact_form_submit", {
         form_name: "contact",
         ...leadContext,
       });
       try {
-        window.sessionStorage.setItem("gvg_contact_submitted", "true");
         window.sessionStorage.setItem(leadContextStorageKey, JSON.stringify(leadContext));
+        window.sessionStorage.setItem("gvg_contact_submitted", "true");
       } catch (_) {
         // The form still works when browser storage is unavailable.
       }

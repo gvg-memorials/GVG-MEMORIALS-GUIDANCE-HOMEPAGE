@@ -594,7 +594,7 @@ textarea:focus-visible {
   width: 100%;
   min-height: 52px;
   padding: 10px 12px;
-  border: 1px solid var(--hair);
+  border: 1px solid var(--gold-dk);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
@@ -609,12 +609,7 @@ textarea:focus-visible {
   padding: 12px;
   font-size: 16px;
 }
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  border-color: var(--gold);
-  outline: none;
-}
+.field [aria-invalid="true"],
 .field.is-error input,
 .field.is-error select,
 .field.is-error textarea {
