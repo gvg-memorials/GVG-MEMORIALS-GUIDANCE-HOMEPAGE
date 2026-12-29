@@ -33,6 +33,14 @@
   const guidanceContext = contactForm.querySelector("[data-guidance-context]");
   const guidanceContextText = contactForm.querySelector("[data-guidance-context-text]");
   const guidanceContextReview = contactForm.querySelector("[data-guidance-context-review]");
+  const removeDesign = contactForm.querySelector("[data-remove-design]");
+  const guidanceLinks = Array.from(document.querySelectorAll("[data-guidance-starting-point]"));
+  // The same photo has different captions in English and Spanish.
+  const designs = new Map();
+  document.querySelectorAll(".completed-card-trigger").forEach((link) => {
+    const caption = link.closest(".completed-card")?.querySelector("figcaption strong")?.textContent.trim();
+    if (caption) designs.set(new URL(link.href).pathname, caption);
+  });
   const guidanceItem = contactForm.querySelector('input[name="guidance_item"]');
   const startingPoint = contactForm.querySelector('select[name="starting_point"]');
   const name = contactForm.querySelector('input[name="name"]');
@@ -52,7 +60,7 @@
   ];
   const draftStorageKey = "gvg_contact_draft_v1";
   const draftFieldNames = ["name", "phone", "email", "starting_point", "cemetery", "message"];
-  let guidanceContextValue = "";
+  let designPath = "";
   let draftSaveTimer;
   contactForm.noValidate = true;
 
@@ -65,16 +73,35 @@
     return hasEditedGuidance || Boolean(referenceFile?.files?.length);
   };
 
-  const setGuidanceContext = (value, collapseDetails = true) => {
-    guidanceContextValue = typeof value === "string" ? value.trim().slice(0, 180) : "";
-    if (guidanceItem) guidanceItem.value = guidanceContextValue;
-    if (!guidanceContext || !guidanceContextText) return;
+  const renderGuidance = () => {
+    const topic = startingPoint.value ? startingPoint.selectedOptions[0].textContent.trim() : "";
+    const summary = [topic, designs.get(designPath)].filter(Boolean).join(" · ");
+    guidanceItem.value = summary;
+    guidanceContextText.textContent = summary;
+    guidanceContext.hidden = !summary;
+    removeDesign.hidden = !designPath;
+  };
 
-    guidanceContextText.textContent = guidanceContextValue;
-    guidanceContext.hidden = !guidanceContextValue;
-    if (guidanceContextValue && collapseDetails && optionalDetails) {
-      optionalDetails.open = hasVisitorOptionalDetails();
+  const suggestedMessage = () => {
+    const link = guidanceLinks.find((item) => item.dataset.guidanceStartingPoint === startingPoint.value);
+    const suggestion = link?.dataset.guidanceMessage || "";
+    const design = designs.get(designPath);
+    if (!design) return suggestion;
+    if (["Choosing a memorial style", "A free written quote"].includes(startingPoint.value)) {
+      return spanish
+        ? `Me gustaría una lápida como esta: ${design}.`
+        : `I'd like a memorial like this one: ${design}.`;
     }
+    const reference = spanish ? `Ejemplo de diseño: ${design}.` : `Design reference: ${design}.`;
+    return [suggestion, reference].filter(Boolean).join("\n");
+  };
+
+  // Never replace a visitor's own wording with a suggestion.
+  const prefillMessage = (value = suggestedMessage()) => {
+    if (message.value && message.value !== message.dataset.guidancePrefill) return;
+    message.value = value;
+    if (message.value) message.dataset.guidancePrefill = message.value;
+    else delete message.dataset.guidancePrefill;
   };
 
   const syncGuidanceReviewControl = () => {
@@ -139,14 +166,14 @@
       }
 
       if (field.value) values[name] = field.value;
-      if (field.dataset.guidancePrefill) guidancePrefills[name] = field.dataset.guidancePrefill;
+      if (field.value && field.value === field.dataset.guidancePrefill) guidancePrefills[name] = field.value;
     });
 
     try {
-      if (Object.keys(values).length) {
+      if (designPath || Object.keys(values).length) {
         window.sessionStorage.setItem(
           draftStorageKey,
-          JSON.stringify({ values, guidancePrefills, guidanceContext: guidanceContextValue }),
+          JSON.stringify({ values, guidancePrefills, designPath }),
         );
       } else {
         window.sessionStorage.removeItem(draftStorageKey);
@@ -191,14 +218,19 @@
       }
     });
 
-    if (typeof draft.guidanceContext === "string" && draft.guidanceContext.trim()) {
-      setGuidanceContext(draft.guidanceContext);
-    } else if (
-      optionalDetails &&
-      ["starting_point", "message"].some((name) => getDraftField(name)?.value)
-    ) {
-      optionalDetails.open = true;
+    if (designs.has(draft.designPath)) {
+      designPath = draft.designPath;
+    } else if (draft.guidanceContext) {
+      // Older drafts stored only the caption.
+      designPath = Array.from(designs).find(([, title]) => title === draft.guidanceContext)?.[0] || "";
     }
+    if (message.dataset.guidancePrefill) {
+      const localized = suggestedMessage();
+      if (localized) prefillMessage(localized);
+      else delete message.dataset.guidancePrefill;
+    }
+    renderGuidance();
+    if (hasVisitorOptionalDetails()) optionalDetails.open = true;
   };
 
   restoreDraft();
@@ -207,40 +239,48 @@
   contactForm.addEventListener("change", scheduleDraftSave);
   window.addEventListener("pagehide", saveDraft);
 
-  const updateGuidancePrefill = (field, value) => {
-    if (!field) return;
-    const previousPrefill = field.dataset.guidancePrefill || "";
-    const currentValue = field.value.trim();
-    const canReplace = !currentValue || (previousPrefill && field.value === previousPrefill);
-    if (!canReplace) return;
-
-    field.value = value;
-    if (value) {
-      field.dataset.guidancePrefill = value;
-    } else {
-      delete field.dataset.guidancePrefill;
+  const applySuggestion = (topic, openDetails = false) => {
+    if (topic) {
+      startingPoint.value = topic;
+      startingPoint.dataset.guidancePrefill = topic;
     }
+    prefillMessage();
+    renderGuidance();
+    optionalDetails.open = openDetails || hasVisitorOptionalDetails();
+    saveDraft();
   };
 
-  document.querySelectorAll("[data-guidance-starting-point]").forEach((link) => {
+  guidanceLinks.forEach((link) => {
     link.addEventListener("click", () => {
-      const openDetails = link.dataset.guidanceOpenDetails === "true";
-      updateGuidancePrefill(startingPoint, link.dataset.guidanceStartingPoint || "");
-      updateGuidancePrefill(message, link.dataset.guidanceMessage || "");
-      setGuidanceContext(
-        link.dataset.guidanceItem || link.dataset.guidanceStartingPoint || "",
-        !openDetails,
-      );
-      if (openDetails && optionalDetails) {
-        optionalDetails.open = true;
-      }
-      saveDraft();
+      applySuggestion(link.dataset.guidanceStartingPoint, link.dataset.guidanceOpenDetails === "true");
     });
   });
 
-  window.addEventListener("gvg:guidance-selected", (event) => {
-    setGuidanceContext(event.detail?.item || "");
+  window.addEventListener("gvg:gallery-inquiry", (event) => {
+    if (!designs.has(event.detail?.designPath)) return;
+    designPath = event.detail.designPath;
+    applySuggestion(startingPoint.value ? null : "Choosing a memorial style");
+  });
+
+  const updateTopic = () => {
+    delete startingPoint.dataset.guidancePrefill;
+    if (message.dataset.guidancePrefill) prefillMessage();
+    renderGuidance();
+  };
+  startingPoint.addEventListener("input", updateTopic);
+  startingPoint.addEventListener("change", updateTopic);
+  message.addEventListener("input", () => {
+    delete message.dataset.guidancePrefill;
+  });
+
+  removeDesign.addEventListener("click", () => {
+    designPath = "";
+    if (message.dataset.guidancePrefill) prefillMessage();
+    renderGuidance();
     saveDraft();
+    if (optionalDetails.open) startingPoint.focus();
+    else if (guidanceContext.hidden) name.focus();
+    else guidanceContextReview.focus();
   });
 
   guidanceContextReview?.addEventListener("click", () => {

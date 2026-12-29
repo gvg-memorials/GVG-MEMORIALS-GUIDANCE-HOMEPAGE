@@ -25,17 +25,6 @@
 
   const closeViewer = () => viewer.close();
 
-  const updateGuidancePrefill = (field, value) => {
-    if (!field) return;
-    const previousPrefill = field.dataset.guidancePrefill || "";
-    const currentValue = field.value.trim();
-    const canReplace = !currentValue || (previousPrefill && field.value === previousPrefill);
-    if (!canReplace) return;
-
-    field.value = value;
-    field.dataset.guidancePrefill = value;
-  };
-
   const preloadImage = (index) => {
     if (saveData) return;
 
@@ -149,21 +138,8 @@
     const card = trigger?.closest(".completed-card");
     const cardLabel = card?.querySelector("figcaption span")?.textContent.trim() || "Completed memorial";
     const cardTitle = card?.querySelector("figcaption strong")?.textContent.trim() || "Similar memorial";
-    const contactForm = document.getElementById("contact-form");
-    const startingPoint = contactForm?.querySelector('select[name="starting_point"]');
-    const message = contactForm?.querySelector('textarea[name="message"]');
-
-    updateGuidancePrefill(startingPoint, "Choosing a memorial style");
-    updateGuidancePrefill(
-      message,
-      spanish ? `Me gustaría una lápida como esta: ${cardTitle}.` : `I'd like a memorial like this one: ${cardTitle}.`,
-    );
-    window.dispatchEvent(new CustomEvent("gvg:guidance-selected", {
-      detail: { item: cardTitle },
-    }));
-
     window.dispatchEvent(new CustomEvent("gvg:gallery-inquiry", {
-      detail: { category: cardLabel, item: cardTitle },
+      detail: { category: cardLabel, item: cardTitle, designPath: new URL(trigger.href).pathname },
     }));
 
     restoreFocusOnClose = false;

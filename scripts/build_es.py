@@ -353,6 +353,7 @@ PAIRS = [
      """              Solo necesitamos su nombre y una forma de contactarle."""),
     ('<span class="contact-form-context-label">You asked about</span>',
      '<span class="contact-form-context-label">Usted preguntó por</span>'),
+    (">Remove example</button>", ">Quitar ejemplo</button>"),
     ("aria-expanded=\"false\">Review details</button>", 'aria-expanded="false">Ver detalles</button>'),
     ('<span class="field-label">Your name <span class="field-required-text">Required</span></span>',
      '<span class="field-label">Su nombre <span class="field-required-text">Obligatorio</span></span>'),
