@@ -38,7 +38,7 @@ def add_gallery(pages, gallery):
         pages["index.html"] = pages["index.html"].replace(slot, "\n            ".join(cards))
     details = STUDIES.search((gallery / "editorial.js").read_text(encoding="utf-8"))
     if not details:
-        raise ValueError("Could not identify the three detail studies")
+        raise ValueError("Could not identify the detail studies")
     # Older local archives included two coordinates after each photo ID.
     stories = details[0].replace("[id,x,y,title,caption]", "[id,title,caption]")
     stories = re.sub(r"\[(\d+),\.\d+,\.\d+,tx\(", r"[\1,tx(", stories)

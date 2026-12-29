@@ -20,8 +20,12 @@
     [12,tx('A pair of swallows','Dos golondrinas'),tx('Two swallows face each other across the name. The tips of their wings follow the border.','Dos golondrinas se miran a ambos lados del nombre. Las puntas de sus alas siguen el borde.')]
   ].map(([id,title,caption])=>{
     const frame=q('[data-frame="'+id+'"]',grid);
-    return {title,caption,frame,trigger:frame.closest('button')};
+    return {id,title,caption,frame,trigger:frame.closest('button')};
   });
+  // Direct links use the gallery photo ID so they survive a change in reading order.
+  const requested=Number(new URLSearchParams(location.search).get('detail'));
+  const openingStory=Math.max(0,stories.findIndex(s=>s.id===requested));
+  const positionLabel=i=>(i+1)+' '+tx('of','de')+' '+stories.length;
   // The caption travels in the same figure as its photograph, even mid-swipe.
   const openLabel=tx('View full stone','Ver lápida completa');
   closeup.innerHTML=`<div class="story-page">
@@ -34,7 +38,7 @@
       <h2 id="details-title"><span class="sr-only">${tx('In detail','En detalle')}. </span>${tx('The things we<br><em>remember.</em>','Lo que<br><em>recordamos.</em>')}</h2>
     </div>
     <div class="study" role="group" aria-label="${tx('Engravings','Grabados')}" aria-roledescription="${tx('carousel','carrusel')}">
-      ${stories.map((s,i)=>`<figure class="story-slide" role="group" aria-label="${i+1} ${tx('of','de')} ${stories.length}">
+      ${stories.map((s,i)=>`<figure class="story-slide" role="group" aria-label="${positionLabel(i)}">
         <button type="button" class="study-open" aria-haspopup="dialog" aria-label="${openLabel} — ${s.title}">
           <span class="study-photo"></span>
           <span class="study-line">
@@ -48,7 +52,9 @@
     <div class="story-options">
       <div class="story-list" role="group" aria-label="${tx('Choose an engraving','Elegir un grabado')}">
         <button class="story-prev" type="button" aria-label="${tx('Previous photograph','Fotografía anterior')}">${arrow}</button>
-        ${stories.map(s=>`<button class="story-thumb" type="button" aria-label="${s.title}"></button>`).join('')}
+        <div class="story-strip">
+          ${stories.map((s,i)=>`<button class="story-thumb" type="button" aria-label="${s.title}, ${positionLabel(i)}"></button>`).join('')}
+        </div>
         <button class="story-next" type="button" aria-label="${tx('Next photograph','Fotografía siguiente')}">${arrow}</button>
       </div>
       <span class="sr-only" role="status" aria-atomic="true"></span>
@@ -61,14 +67,21 @@
   const thumbs=qa('.story-thumb',closeup), count=q('.story-count b',closeup);
   const prevPhoto=q('.story-prev',closeup), nextPhoto=q('.story-next',closeup);
   const status=q('[role=status]',closeup), rule=q('.story-rule',closeup);
+  const strip=q('.story-strip',closeup);
   const last=stories.length-1;
+  // Keep the same photograph when the reader switches languages.
+  qa('a[hreflang]').forEach(link=>link.addEventListener('click',()=>{
+    const url=new URL(link.href);
+    url.searchParams.set('detail',stories[active].id);
+    link.href=url.href;
+  }));
   let active=-1, announceTimer;
   slides.forEach((slide,i)=>{
     const stone=stories[i].frame.cloneNode(true);
     const img=q('img',stone);
     img.alt='';
     img.draggable=false;
-    img.loading='eager';
+    img.loading=Math.abs(i-openingStory)<=1?'eager':'lazy';
     q('.study-photo',slide).append(stone);
     thumbs[i].append(stone.cloneNode(true));
     const open=q('.study-open',slide);
@@ -81,7 +94,14 @@
     thumbs[i].onclick=()=>goToStory(i);
   });
 
-  const stride=()=>(rail.scrollWidth-rail.clientWidth)/last;
+  const stride=()=>(rail.scrollWidth-rail.clientWidth)/(last||1);
+  function revealThumb(instant){
+    // Align to whole photos even when the strip fits an even number of them.
+    const pitch=thumbs[1]?.offsetLeft || strip.clientWidth;
+    const slots=Math.round(strip.clientWidth/(pitch||1));
+    const left=thumbs[Math.max(0,active-Math.floor(slots/2))].offsetLeft;
+    strip.scrollTo({left,behavior:instant||reduce.matches?'instant':'smooth'});
+  }
   function syncStory(){
     const position=bounded(rail.scrollLeft/(stride()||1),0,last);
     rule.style.setProperty('--progress',(position+1)/stories.length);
@@ -89,6 +109,7 @@
     if(index===active)return;
     const moveFocus=rail.contains(document.activeElement) && document.activeElement!==rail;
     const initial=active<0;
+    const jump=Math.abs(index-active)>1;
     active=index;
     count.textContent=two(index+1);
     slides[index].inert=false;
@@ -100,16 +121,21 @@
         slide.setAttribute('aria-hidden','true');
       }
       thumbs[i].setAttribute('aria-pressed',i===index);
+      thumbs[i].tabIndex=i===index?0:-1;
     });
+    revealThumb(initial||jump);
     prevPhoto.setAttribute('aria-disabled',index===0);
     nextPhoto.setAttribute('aria-disabled',index===last);
     clearTimeout(announceTimer);
     if(!initial)announceTimer=setTimeout(()=>{
-      status.textContent=stories[index].title+'. '+stories[index].caption;
+      status.textContent=positionLabel(index)+'. '+stories[index].title+'. '+stories[index].caption;
     },250);
   }
   function goToStory(index,instant=false){
-    rail.scrollTo({left:bounded(index,0,last)*stride(),behavior:instant||reduce.matches?'instant':'smooth'});
+    const target=bounded(index,0,last);
+    const jump=instant||reduce.matches||Math.abs(target-active)>1;
+    if(target===active)revealThumb(jump);
+    rail.scrollTo({left:target*stride(),behavior:jump?'instant':'smooth'});
   }
   prevPhoto.onclick=()=>{if(active>0)goToStory(active-1);};
   nextPhoto.onclick=()=>{if(active<last)goToStory(active+1);};
@@ -123,6 +149,7 @@
     goToStory(dest);
   });
   rail.addEventListener('scroll',syncStory,{passive:true});
+  goToStory(openingStory,true);
   syncStory();
   let width=rail.clientWidth;
   new ResizeObserver(()=>{

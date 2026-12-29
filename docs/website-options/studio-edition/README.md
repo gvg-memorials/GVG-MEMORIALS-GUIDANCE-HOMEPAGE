@@ -15,7 +15,7 @@ Open [the homepage](http://127.0.0.1:4183/), [Design studio](http://127.0.0.1:41
 
 - `python3 build.py --check` validates the two galleries, granite samples and media references in a temporary build.
 - `python3 build.py` writes a standalone public preview to the ignored `dist/` folder here. The repository root and Netlify settings stay unchanged.
-- `python3 build.py --serve --gallery /path/to/full-edition/dist` adds the extra photography and matching close-ups from a trusted local copy of this edition. Keep that source outside this repository. The server builds in a temporary directory on this computer.
+- `python3 build.py --serve --gallery /path/to/full-edition/dist` adds the extra photography and all paired English and Spanish captions from a trusted local copy of this edition. Keep that source outside this repository. The server builds in a temporary directory on this computer.
 
 ## Where to edit
 
@@ -33,6 +33,6 @@ Open [the homepage](http://127.0.0.1:4183/), [Design studio](http://127.0.0.1:41
 
 The public build uses the repository’s own Cormorant Garamond and Inter files and leaves the sound switch off the page. The local full edition includes its own Cormorant Garamond and DM Sans files, both font licenses and optional ambience. No additional media files are tracked in this option.
 
-After changing the studio, compare two stone colors, change the lettering and save a sample. Step through all five chapters and repeat in Spanish. Under [In detail](http://127.0.0.1:4183/#details), swipe in both directions. Check that the title, caption, counter and selected thumbnail follow the photograph. Try the arrows, keyboard and thumbnails. Confirm that a tap opens the matching full view, a swipe leaves the viewer closed and vertical scrolling keeps the same selection.
+After changing the studio, compare two stone colors, change the lettering and save a sample. Step through all five chapters and repeat in Spanish. Under [In detail](http://127.0.0.1:4183/#details), swipe in both directions. Check that the title, caption, counter and selected thumbnail follow the photograph. Try the arrows, keyboard and scrolling thumbnails. [Open the second public photo](http://127.0.0.1:4183/?detail=3#details) and switch languages. The detail parameter uses the gallery photo ID so links survive changes to the reading order. Confirm that a tap opens the matching full view, a swipe leaves the viewer closed and vertical scrolling keeps the same selection.
 
 See [design choices and review checklist](DESIGN.md).

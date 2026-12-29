@@ -12,7 +12,10 @@ An optional presentation of the GVG Memorials website. The production pages and 
 | Captions | Slide the title, text and photo together so they stay paired during a swipe. | Fade in the text after the photo moves. |
 | Reading progress | A fine line and a page count sit above the headline. | Add position dots over the image. |
 | Reading pace | Let the reader decide when to advance on every screen. | Advance while scrolling down or on a timer. |
-| Choosing a photograph | Show three small photographs between two arrow buttons. | Keep a list of titles below the image. |
+| Choosing a photograph | Show a scrolling strip between the controls. Keep the selected thumbnail in view. | Keep a list of titles below the image. |
+| Photography | Lead with the selected finished work and use the original photographs. | Sort strictly by arrival date or group by stone color. |
+| Editorial captions | Describe a visible detail in the portrait, lettering or carving in both languages. | Use technical specifications or a generic dedication. |
+| Direct links | Identify the photograph so the link still works after reordering. | Link only to the start of the section. |
 | Studio heading | Set the chosen granite name in Cormorant Garamond with an italic accent. | Keep the same title for every finish. |
 | Studio light | Reflect a little of the chosen color onto ivory. | Fill the entire background with stone grain. |
 | Inscription | Offer a front view alongside the turntable. | Require visitors to find a level angle by dragging. |
